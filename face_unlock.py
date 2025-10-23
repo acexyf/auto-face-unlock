@@ -299,9 +299,10 @@ def timeTask():
         if now_time - unlock_system.last_unlock_time > 10:
             # 锁屏后到解锁的时间差，大于10秒，才能解锁
             success = unlock_system.start_face_verification()
-            # print('识别到人脸，开始尝试解锁系统')
-            unlock_system.unlock_linux_system()
-            time.sleep(3)
+            if success:
+                # print('识别到人脸，开始尝试解锁系统')
+                unlock_system.unlock_linux_system()
+                time.sleep(3)
         else:
             print('时间还没到，不能解锁')
     else:
