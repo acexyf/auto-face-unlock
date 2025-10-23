@@ -186,8 +186,6 @@ class FaceUnlockSystem:
             print(f"请将人脸图像放入 {self.registered_dir} 目录")
             return False
         
-        print(f"开始人脸验证，已加载 {len(self.known_face_encodings)} 个注册人脸")
-        print("按 'Q' 键退出程序")
         
         # 打开摄像头
         cap = cv2.VideoCapture(0)
@@ -201,7 +199,7 @@ class FaceUnlockSystem:
         
         last_capture_time = 0
         verification_attempts = 0
-        max_attempts = 10  # 最大尝试次数
+        max_attempts = 1  # 最大尝试次数
         
         try:
             while verification_attempts < max_attempts:
@@ -267,23 +265,14 @@ class FaceUnlockSystem:
                     cv2.putText(frame, status, (10, 30), 
                                cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
                     
-                    # cv2.imshow('Face Unlock System - Press Q to exit', frame)
                     last_capture_time = current_time
                     verification_attempts += 1
                     
                     # 如果匹配成功，尝试解锁
                     if match_found:
-                        print(f"✓ 人脸验证成功! 识别到: {matched_name}")
-                        print("尝试解锁系统...")
-                        
-                        if self.unlock_linux_system():
-                            print("🎉 系统解锁成功!")
-                            time.sleep(3)  # 给系统一些时间完成解锁
-                            break
-                        else:
-                            print("⚠️ 解锁失败，继续尝试...")
+                        return True
                     else:
-                        print(f"⏳ 验证尝试 {verification_attempts}: 未识别到注册人脸")
+                        return False
                 
                 # 检查退出按键
                 if cv2.waitKey(1) & 0xFF == ord('q'):
@@ -317,9 +306,16 @@ def check_dependencies():
 def timeTask():
     print(datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
 
+    # True 已解锁 False 未解锁
+    isLock = unlock_system.check_system_locked()
+
     success = unlock_system.start_face_verification()
 
     print(success, 'success')
+
+    if not isLock:
+        unlock_system.unlock_linux_system()
+
 
     Timer(unlock_system.capture_interval, timeTask, ()).start()
 
