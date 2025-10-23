@@ -12,9 +12,9 @@ import time
 import subprocess
 import sys
 from pathlib import Path
-
 from threading import Timer
 from datetime import datetime
+import re
 
 class FaceUnlockSystem:
     def __init__(self):
@@ -179,6 +179,72 @@ class FaceUnlockSystem:
         # 如果无法确定锁定状态，默认返回 True 继续尝试解锁
         return True
     
+    def is_screen_locked_process(self):
+        """
+        使用loginctl命令检查会话状态
+        """
+        try:
+            # 获取当前用户会话
+            result = subprocess.run(
+                ['loginctl', 'show-user', '--property=Display', '--value'],
+                capture_output=True, text=True, check=True
+            )
+            session_id = result.stdout.strip()
+            
+            if session_id:
+                # 检查会话状态
+                result = subprocess.run(
+                    ['loginctl', 'show-session', session_id, '--property=LockedHint', '--value'],
+                    capture_output=True, text=True, check=True
+                )
+                return result.stdout.strip().lower() == 'yes'
+            return False
+        except subprocess.CalledProcessError as e:
+            print(f"命令执行错误: {e}")
+            return False
+
+    def is_screen_locked_process1(self):
+        """
+        通过检查gnome-screensaver进程状态来判断
+        """
+        try:
+            # 检查gnome-screensaver进程是否在运行
+            result = subprocess.run(
+                ['pgrep', '-f', 'gnome-screensaver'],
+                capture_output=True, text=True
+            )
+            
+            if result.returncode == 0:
+                # 如果进程在运行，进一步检查锁屏状态
+                result = subprocess.run(
+                    ['dbus-send', '--session', '--dest=org.gnome.ScreenSaver',
+                    '--type=method_call', '--print-reply=literal',
+                    '/org/gnome/ScreenSaver', 'org.gnome.ScreenSaver.GetActive'],
+                    capture_output=True, text=True
+                )
+                return 'boolean true' in result.stdout
+            return False
+        except Exception as e:
+            print(f"错误: {e}")
+            return False
+
+    def is_screen_locked_gdbus(self):
+        """
+        使用gdbus命令查询屏幕保护器状态
+        """
+        try:
+            result = subprocess.run([
+                'gdbus', 'call', '--session', '--dest', 'org.gnome.ScreenSaver',
+                '--object-path', '/org/gnome/ScreenSaver',
+                '--method', 'org.gnome.ScreenSaver.GetActive'
+            ], capture_output=True, text=True)
+            
+            return '(true,)' in result.stdout
+        except Exception as e:
+            print(f"错误: {e}")
+            return False
+
+
     def start_face_verification(self):
         """开始人脸验证循环"""
         if not self.known_face_encodings:
@@ -306,15 +372,16 @@ def check_dependencies():
 def timeTask():
     print(datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
 
-    # True 已解锁 False 未解锁
-    isLock = unlock_system.check_system_locked()
+    # isLock = unlock_system.check_system_locked()
+    # print(isLock, 'isLock')
 
     success = unlock_system.start_face_verification()
 
-    print(success, 'success')
-
-    if not isLock:
+    
+    if success:
+        print('识别到人脸，开始尝试解锁系统')
         unlock_system.unlock_linux_system()
+        time.sleep(3)
 
 
     Timer(unlock_system.capture_interval, timeTask, ()).start()
