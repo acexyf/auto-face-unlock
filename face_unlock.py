@@ -23,6 +23,8 @@ class FaceUnlockSystem:
         self.registered_dir = "registered"
         self.capture_interval = 1 # 2秒间隔
         self.face_match_threshold = 0.6  # 人脸匹配阈值
+        # 上次未锁屏的时间戳
+        self.last_unlock_time = datetime.now().timestamp()
         
         # 创建注册目录
         os.makedirs(self.registered_dir, exist_ok=True)
@@ -293,10 +295,17 @@ def timeTask():
     isLock = unlock_system.check_system_locked()
     
     if isLock:
-        success = unlock_system.start_face_verification()
-        # print('识别到人脸，开始尝试解锁系统')
-        unlock_system.unlock_linux_system()
-        time.sleep(3)
+        now_time = datetime.now().timestamp()
+        if now_time - unlock_system.last_unlock_time > 10:
+            # 锁屏后到解锁的时间差，大于10秒，才能解锁
+            success = unlock_system.start_face_verification()
+            # print('识别到人脸，开始尝试解锁系统')
+            unlock_system.unlock_linux_system()
+            time.sleep(3)
+        else:
+            print('时间还没到，不能解锁')
+    else:
+        unlock_system.last_unlock_time = datetime.now().timestamp()
 
     Timer(unlock_system.capture_interval, timeTask, ()).start()
 
@@ -314,6 +323,7 @@ if __name__ == "__main__":
     
     # 创建解锁系统实例
     unlock_system = FaceUnlockSystem()
-    
+
+
     Timer(unlock_system.capture_interval, timeTask, ()).start()
 
