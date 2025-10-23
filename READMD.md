@@ -23,7 +23,6 @@ sudo apt-get install python3-dev cmake
 sudo apt-get install build-essential libopenblas-dev libx11-dev
 
 
-
 pip install wheel
 pip install setuptools
 pip install numpy
@@ -32,4 +31,11 @@ pip install dlib
 pip install opencv-python
 pip install face_recognition_models
 pip install face_recognition 
+```
+
+
+
+```
+# 安装gnome-screensaver
+sudo apt install gnome-screensaver
 ```
