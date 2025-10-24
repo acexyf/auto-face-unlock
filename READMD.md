@@ -1,8 +1,8 @@
 # python虚拟环境搭建
 
 ```
-python3 -m venv venv_unlock
-source venv_unlock/bin/activate
+python3 -m venv venv_face_unlock
+source venv_face_unlock/bin/activate
 ```
 
 ```
@@ -29,8 +29,8 @@ pip install numpy
 pip install cmake
 pip install dlib
 pip install opencv-python
-pip install face_recognition_models
-pip install face_recognition 
+pip install face_recognition_models==0.3.0
+pip install face_recognition==1.3.0
 ```
 
 
