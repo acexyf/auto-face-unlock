@@ -22,17 +22,35 @@ mkdir -p registered
 sudo apt-get install python3-dev cmake
 sudo apt-get install build-essential libopenblas-dev libx11-dev
 
+pip install --upgrade pip setuptools wheel
 
 pip install wheel
 pip install setuptools
-pip install numpy
+pip install numpy==2.2.6
 pip install cmake
-pip install dlib
+pip install dlib==20.0.0
 pip install opencv-python
 pip install face_recognition_models==0.3.0
 pip install face_recognition==1.3.0
 ```
 
+如果安装dlib报如下错误：
+
+```
+ModuleNotFoundError: No module named 'cmake'
+
+Failed to build dlib
+error: failed-wheel-build-for-install
+
+× Failed to build installable wheels for some pyproject.toml based projects
+╰─> dlib
+```
+
+将pip安装的cmake卸载，直接用系统安装的cmake：
+
+```
+pip uninstall cmake
+```
 
 
 ```
