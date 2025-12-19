@@ -57,3 +57,17 @@ pip uninstall cmake
 # 安装gnome-screensaver
 sudo apt install gnome-screensaver
 ```
+
+
+
+
+
+# crontab定时执行
+
+```
+35 8 * * 1-5 /home/corner/projects/auto-face-unlock/nohup.sh
+0 13 * * 1-5 /home/corner/projects/auto-face-unlock/nohup.sh
+30 11 * * 1-5 /home/corner/projects/auto-face-unlock/kill.sh
+```
+
+
